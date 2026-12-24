@@ -16,7 +16,7 @@ function summary(raw: unknown) {
 }
 
 async function audit() {
-  const reference: ReturnType<typeof summary>[] = JSON.parse(await readFile("ops/reference.json", "utf8"));
+  const baseline: ReturnType<typeof summary>[] = JSON.parse(await readFile("ops/reference.json", "utf8"));
   const [mode, path] = process.argv.slice(2);
   if (mode === "--baseline") {
     const files = (await readdir(path)).filter(p => p.endsWith(".json")).sort();
@@ -24,8 +24,12 @@ async function audit() {
     console.log(JSON.stringify(records, null, 2));
     return;
   }
-  if (mode) throw Error("Unexpected argument");
-  if (new Set(reference.map(r => r.key)).size !== 21 || reference.reduce((n,r) => n + r.count, 0) !== 1980)
+  if (mode && mode !== "--reverse" && mode !== "--dec1") throw Error("Unexpected argument");
+  const single = mode === "--dec1";
+  const reference = single ? baseline.filter(r => r.key.startsWith("2026-12-01-")) : baseline;
+  const meals = single ? 7 : 21;
+  const entries = single ? 667 : 1980;
+  if (reference.length !== meals || new Set(reference.map(r => r.key)).size !== meals || reference.reduce((n,r) => n + r.count, 0) !== entries)
     throw Error("Invalid diagnostic reference");
   const run = randomUUID();
   const dir = "data/menus/runs/" + run;
@@ -34,7 +38,7 @@ async function audit() {
   console.log("Personal visitor ID supplied:", Boolean(visitor));
   let failed = false;
   try {
-    await collectBatch("2026-12-01", "2026-12-03", visitor, run);
+    await collectBatch("2026-12-01", single ? "2026-12-01" : "2026-12-03", visitor, run, mode === "--reverse");
   } catch {
     failed = true;
   }
@@ -55,12 +59,12 @@ async function audit() {
     console.log(ref.key, result, entry?.count ?? "-", "/", ref.count);
     outcomes.push(ref.key + " " + result);
   }
-  console.log("Exact meals", exact, "/ 21. Matching entries", total, "/ 1980.");
+  console.log("Exact meals", exact, "/", meals, "Matching entries", total, "/", entries);
   if (process.env.GITHUB_ACTIONS === "true") {
     const status = events.filter(e => e.http || e.document).map(e => e.http ?? e.document);
-    console.log("::notice title=Menu comparison::" + exact + "/21 matched. " + total +
-      "/1980 entries. HTTP " + [...new Set(status)].join(",") + ". " + outcomes.join(", "));
+    console.log("::notice title=Menu comparison::Visitor supplied=" + Boolean(visitor) + ". " + exact + "/" + meals + " matched. " + total +
+      "/" + entries + " entries. HTTP " + [...new Set(status)].join(",") + ". " + outcomes.join(", "));
   }
-  if (failed || exact !== 21 || events.filter(e => e.status === "saved").length !== 21) process.exitCode = 1;
+  if (failed || exact !== meals || events.filter(e => e.status === "saved").length !== meals) process.exitCode = 1;
 }
 audit().catch(e => { console.error(e.message.slice(0,200)); process.exitCode = 1; });

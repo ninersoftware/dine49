@@ -134,8 +134,9 @@ function observe(page: Page, hall: Hall, date: string, report: Report) {
   return () => Promise.all(pending);
 }
 
-export async function collectBatch(from: string, to: string, visitor?: string, run: string = randomUUID()) {
+export async function collectBatch(from: string, to: string, visitor?: string, run: string = randomUUID(), reverseDates = false) {
   const dates = datesBetween(from, to);
+  if (reverseDates) dates.reverse();
   const captures: Capture[] = [];
   if (visitor) z.uuid().parse(visitor);
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(run)) throw Error("Invalid checkpoint name");
@@ -156,7 +157,9 @@ export async function collectBatch(from: string, to: string, visitor?: string, r
       const report: Report = async entry => {
         const line = JSON.stringify({ at: new Date().toISOString(), attempt, date, hall, ...entry });
         await appendFile(directory + "/events.ndjson", (visitor ? line.replaceAll(visitor, "[redacted]") : line) + "\n");
-        if (entry.status) console.log(date, hall, entry.meal ?? "", entry.status, entry.count ?? "", entry.reason ?? "");
+        const detail = String(entry.reason ?? "");
+        if (entry.status) console.log(date, hall, entry.meal ?? "", entry.status, entry.count ?? "",
+          visitor ? detail.replaceAll(visitor, "[redacted]") : detail);
       };
       const open = async () => {
         browser ??= await chromium.launch({ channel: "chrome", headless: false, chromiumSandbox: true });

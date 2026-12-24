@@ -5,7 +5,11 @@ on:
   workflow_dispatch:
     inputs:
       use_visitor:
-        description: Run a separate comparison with the configured visitor secret
+        description: Use the configured visitor secret (main only for manual runs)
+        type: boolean
+        default: true
+      reverse_dates:
+        description: Start with December 3 and work backwards
         type: boolean
         default: false
 
@@ -18,6 +22,7 @@ concurrency:
 
 jobs:
   compare:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[check-dec1]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -26,14 +31,19 @@ jobs:
           persist-credentials: false
       - name: Build isolated collector
         run: docker build -f ops/Dockerfile -t dine49-diagnostic .
-      - name: Compare all December 1-3 menus with the saved baseline
+      - name: Compare December 1 menus with the saved baseline (all three dates in reverse mode)
         env:
-          DINE49_VISITOR_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.use_visitor && github.ref == 'refs/heads/main' && secrets.DINE49_VISITOR_ID || '' }}
-          REQUIRE_ID: ${{ inputs.use_visitor }}
+          DINE49_VISITOR_ID: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/phase3/menu-diagnostic') || (inputs.use_visitor && github.ref == 'refs/heads/main')) && secrets.DINE49_VISITOR_ID || '' }}
+          REQUIRE_ID: ${{ github.event_name == 'push' || inputs.use_visitor }}
+          REVERSE_DATES: ${{ inputs.reverse_dates }}
         run: |
           if [[ "$REQUIRE_ID" == true && -z "$DINE49_VISITOR_ID" ]]; then
-            echo "Run from main with the visitor secret configured."
+            echo "::error::Visitor secret unavailable for this run."
             exit 1
           fi
+          args=(--dec1)
+          if [[ "$REVERSE_DATES" == true ]]; then
+            args=(--reverse)
+          fi
           docker run --rm --init --shm-size=1g --security-opt seccomp=ops/seccomp_profile.json \
-            -e GITHUB_ACTIONS -e DINE49_VISITOR_ID dine49-diagnostic
+            -e GITHUB_ACTIONS -e DINE49_VISITOR_ID dine49-diagnostic "${args[@]}"
