@@ -7,6 +7,7 @@
   },
   "scripts": {
     "collect": "node ingestion/cli.ts",
+    "sync": "node database/sync.ts",
     "test": "node --test ingestion/*.test.ts database/*.test.ts",
     "db:seed": "node database/build-seed.ts",
     "db:local": "node database/local.ts",

@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 
-export async function prepare(db: PGlite) {
+export async function prepare(db: PGlite, seed = true) {
   await db.transaction(async tx => {
     await tx.exec(`
       do $$ begin
@@ -17,7 +17,7 @@ export async function prepare(db: PGlite) {
         await tx.query("insert into local_migrations values ($1)", [file]);
       }
     }
-    await tx.exec(await readFile("supabase/seed.sql", "utf8"));
+    if (seed) await tx.exec(await readFile("supabase/seed.sql", "utf8"));
   });
 }
 

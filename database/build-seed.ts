@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { fromCapture, mealKey } from "../ingestion/menu.ts";
+import { mealPayload } from "./payload.ts";
 
 // Explicit list so live, rejected, or newly imported menus cannot ship by accident.
 const samples = [
@@ -19,21 +19,10 @@ const recipes = new Map<string, string>();
 let count = 0;
 for (const path of samples) {
   const raw = JSON.parse(await readFile("data/menus/imported/" + path + ".json", "utf8"));
-  const { date, hall, period } = fromCapture(raw);
-  const meal = mealKey(period);
-  if ([date, hall, meal].join("/") !== path) throw new Error("Wrong menu at " + path);
-  const items = period.categories.flatMap((station, s) => station.items.map((item, i) => {
-    const { id, name, mrnFull, desc, portion, ingredients, calories, nutrients, filters,
-      customAllergens, hasAllergenReport } = item;
-    if (recipes.has(mrnFull) && recipes.get(mrnFull) !== name) throw new Error("Conflicting names for " + mrnFull);
-    recipes.set(mrnFull, name);
-    return { station: station.name, stationPosition: s + 1, itemPosition: i + 1,
-      id, name, mrnFull, desc, portion, ingredients, calories, nutrients, filters, customAllergens, hasAllergenReport };
-  }));
-  count += items.length;
-  const payload = JSON.stringify({
-    date, hall, meal, periodId: period.id, collectedAt: new Date(raw.collectedAt).toISOString(), items,
-  });
+  const menu = mealPayload(raw, recipes);
+  if ([menu.date, menu.hall, menu.meal].join("/") !== path) throw new Error("Wrong menu at " + path);
+  count += menu.items.length;
+  const payload = JSON.stringify(menu);
   if (payload.includes("$meal$")) throw new Error("SQL delimiter in menu");
   statements.push(`select dine49_private.import_meal($meal$${payload}$meal$::jsonb);`);
 }
