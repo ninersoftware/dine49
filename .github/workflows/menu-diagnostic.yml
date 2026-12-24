@@ -1,0 +1,39 @@
+name: Dine49 menu diagnostic
+on:
+  push:
+    branches: [phase3/menu-diagnostic]
+  workflow_dispatch:
+    inputs:
+      use_visitor:
+        description: Run a separate comparison with the configured visitor secret
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dine49-menu-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build isolated collector
+        run: docker build -f ops/Dockerfile -t dine49-diagnostic .
+      - name: Compare all December 1-3 menus with the saved baseline
+        env:
+          DINE49_VISITOR_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.use_visitor && github.ref == 'refs/heads/main' && secrets.DINE49_VISITOR_ID || '' }}
+          REQUIRE_ID: ${{ inputs.use_visitor }}
+        run: |
+          if [[ "$REQUIRE_ID" == true && -z "$DINE49_VISITOR_ID" ]]; then
+            echo "Run from main with the visitor secret configured."
+            exit 1
+          fi
+          docker run --rm --init --shm-size=1g --security-opt seccomp=ops/seccomp_profile.json \
+            -e GITHUB_ACTIONS -e DINE49_VISITOR_ID dine49-diagnostic

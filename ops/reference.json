@@ -1,0 +1,107 @@
+[
+  {
+    "key": "2026-12-01-social-704-breakfast",
+    "count": 70,
+    "digest": "991943ff18fcaf7d04821637a63ddc0e0f9da9bb59d70d62dedd861c9dfcb35a"
+  },
+  {
+    "key": "2026-12-01-social-704-dinner",
+    "count": 126,
+    "digest": "8fa499c5f1d5c0a2fcf4d9cf6457dfa51986b49e84e630dd3ff501f238c6ab32"
+  },
+  {
+    "key": "2026-12-01-social-704-late-night",
+    "count": 103,
+    "digest": "1f77382f29c2dae202fb94cf0a96415ed4d9e43004098e7fa24c821c20792187"
+  },
+  {
+    "key": "2026-12-01-social-704-lunch",
+    "count": 120,
+    "digest": "a7aa66b772f050a541d295251aebed95fa8e25f6df9eecc7ebf3ad3e508cde86"
+  },
+  {
+    "key": "2026-12-01-sovi-breakfast",
+    "count": 29,
+    "digest": "0de18561e46a74280388a50470af7824e400b9a02ccdfaaa23dc854a31509306"
+  },
+  {
+    "key": "2026-12-01-sovi-dinner",
+    "count": 104,
+    "digest": "d851364b4dccd984c929408a27589511196031c9dc95a0c7031cf37cf7918419"
+  },
+  {
+    "key": "2026-12-01-sovi-lunch",
+    "count": 115,
+    "digest": "03d231e3196cd164a62c521dba8bafe370c641adde123f7a817641a3fcd4db8b"
+  },
+  {
+    "key": "2026-12-02-social-704-breakfast",
+    "count": 71,
+    "digest": "cf7162a5bb9aa47c6fbf98aaba5649b66a5d6cac8c9ae48f75d2cc0a8d7cc220"
+  },
+  {
+    "key": "2026-12-02-social-704-dinner",
+    "count": 121,
+    "digest": "da82e5ab39617d6d84ecabd60bc3bd68af8b73cfee59fd2f86694328bd393902"
+  },
+  {
+    "key": "2026-12-02-social-704-late-night",
+    "count": 104,
+    "digest": "868ca392a9af21926dd652c1365a5a938da4dfcb08e34505727ed7241eb7ba67"
+  },
+  {
+    "key": "2026-12-02-social-704-lunch",
+    "count": 125,
+    "digest": "ec85653bd4ae65a85c20a2be304e569901389d14e33f0f3d98b19f99d88e04e7"
+  },
+  {
+    "key": "2026-12-02-sovi-breakfast",
+    "count": 29,
+    "digest": "b52971a9f5f87cd293b9bc72cea48f638ba2704ad723d86b29f06186ca5f983a"
+  },
+  {
+    "key": "2026-12-02-sovi-dinner",
+    "count": 103,
+    "digest": "502d126daadc0eb836e83deaea2dc24be2f0a015a5efe63ceee80f7acc0cc41c"
+  },
+  {
+    "key": "2026-12-02-sovi-lunch",
+    "count": 107,
+    "digest": "2c729e20cfa24fe1502bca42cf500bf3cb62940a8148cd9448879114b99ac135"
+  },
+  {
+    "key": "2026-12-03-social-704-breakfast",
+    "count": 70,
+    "digest": "6a5bde64b8188b084506b0b8208678777f8d6e06420c8150846eef1ad4c7b758"
+  },
+  {
+    "key": "2026-12-03-social-704-dinner",
+    "count": 125,
+    "digest": "fdbab2f4cb8010733cbfead0b813a56937fca13a41fd45177dd1b3518162bd35"
+  },
+  {
+    "key": "2026-12-03-social-704-late-night",
+    "count": 107,
+    "digest": "af1ee47489131f810124d4bbacf6bf076d6722209fedb8df9dc823ac0eb9ab6b"
+  },
+  {
+    "key": "2026-12-03-social-704-lunch",
+    "count": 124,
+    "digest": "9741a8dadb0029f5baa58ef4735aeb948872c35d16562f05c432680ab93fc985"
+  },
+  {
+    "key": "2026-12-03-sovi-breakfast",
+    "count": 29,
+    "digest": "20a5f3ede5ffd5db7032249aad6a5447bcab0b61b5ac9f44d9e20e666ba83180"
+  },
+  {
+    "key": "2026-12-03-sovi-dinner",
+    "count": 92,
+    "digest": "d58fdafc6ac6cba55440d8c08616bf68d809fd8cfccd30056428e51c5c725bf1"
+  },
+  {
+    "key": "2026-12-03-sovi-lunch",
+    "count": 106,
+    "digest": "37389e56cc5a941f238c75aa3cb71dda8eb1cfc72af61af292b0211f8caa9787"
+  }
+]

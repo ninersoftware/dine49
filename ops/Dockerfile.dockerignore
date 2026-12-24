@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!ingestion/
+!ingestion/*.ts
+ingestion/*.test.ts
+!database/
+!database/payload.ts
+!ops/
+!ops/reference.json
