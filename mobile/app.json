@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Dine49",
+    "slug": "dine49",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-font"]
+  }
+}
