@@ -43,6 +43,14 @@ async function audit() {
     failed = true;
   }
   const events = (await readFile(join(dir, "events.ndjson"), "utf8")).trim().split("\n").map(s => JSON.parse(s));
+  for (const hall of ["social-704", "sovi"]) {
+    const attempts = events.filter(e => e.hall === hall && Array.isArray(e.trace));
+    const prefix = process.env.GITHUB_ACTIONS === "true" ? "::notice title=Navigation::" : "";
+    if (!attempts.length) console.log(prefix + hall + " not started");
+    for (const attempt of attempts) {
+      console.log(prefix + attempt.date + " " + hall + " " + (attempt.trace.join(" -> ") || "no response"));
+    }
+  }
   let exact = 0, total = 0;
   const outcomes: string[] = [];
   for (const ref of reference) {

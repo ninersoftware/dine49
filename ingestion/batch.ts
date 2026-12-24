@@ -117,13 +117,27 @@ export async function collectDay(directory: string, hall: Hall, date: string,
 
 function observe(page: Page, hall: Hall, date: string, report: Report) {
   const pending: Promise<void>[] = [];
+  const trace: string[] = [];
   page.on("response", response => {
     const url = new URL(response.url());
     if (response.request().resourceType() === "document" && response.frame() === page.mainFrame()) {
+      // Only emit known paths. Redirects can carry private query parameters.
+      const path = "/unccharlotte/whats-on-the-menu/" + hall;
+      const target = url.origin === "https://dineoncampus.com" ?
+        (url.pathname === path || url.pathname === path + "/" ? url.host + url.pathname : "other dining page") :
+        "external page";
+      trace.push("document " + target + " " + response.status());
       pending.push(response.text().then(html => report({ document: response.status(),
         tables: (html.match(/<table\b/gi) ?? []).length, recipeField: html.includes("mrnFull"),
         containsBreakfast: html.includes("Scrambled Eggs"), bytes: Buffer.byteLength(html) }),
         () => report({ document: response.status(), unreadable: true })));
+    }
+    if (url.origin === "https://apiv4.dineoncampus.com" &&
+        url.pathname.startsWith("/locations/" + halls[hall] + "/")) {
+      const endpoint = url.pathname.split("/").filter(Boolean).at(-1);
+      if (endpoint === "periods" || endpoint === "menu") {
+        trace.push((url.searchParams.get("date") === date ? "target " : "initial ") + endpoint + " " + response.status());
+      }
     }
     if (url.origin === "https://apiv4.dineoncampus.com" && url.searchParams.get("date") === date &&
         url.pathname.startsWith("/locations/" + halls[hall] + "/")) {
@@ -131,7 +145,7 @@ function observe(page: Page, hall: Hall, date: string, report: Report) {
         period: url.searchParams.get("period"), http: response.status() }));
     }
   });
-  return () => Promise.all(pending);
+  return () => Promise.all([...pending, report({ trace })]);
 }
 
 export async function collectBatch(from: string, to: string, visitor?: string, run: string = randomUUID(), reverseDates = false) {
