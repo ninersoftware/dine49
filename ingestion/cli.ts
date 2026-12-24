@@ -6,7 +6,7 @@ import { importArchive } from "./archive.ts";
 import { z } from "zod";
 import { fromCapture, halls, mealKey, selectMeals, slug, validateMenu, type Hall } from "./menu.ts";
 import { browserSource } from "./browser.ts";
-import { checkDefault, checkReference, jsonSource } from "./source.ts";
+import { checkDefault, checkReference, defaultPeriod, jsonSource } from "./source.ts";
 
 const usage = `npm run collect -- [--date YYYY-MM-DD] [--hall sovi|social-704|all]
   [--meal breakfast|lunch|dinner|late-night|all] [--list] [--preview] [--offline] [--json] [--out directory]
@@ -108,7 +108,7 @@ async function main() {
     return;
   }
   const browser = values.json ? undefined :
-    await (await import("playwright")).chromium.launch({ channel: "chrome", headless: false });
+    await (await import("playwright")).chromium.launch({ channel: "chrome", headless: false, chromiumSandbox: true });
   try {
     for (const h of selected) {
       console.log("\n" + h + " / " + date);
@@ -124,18 +124,23 @@ async function main() {
           process.exitCode ??= 2;
         }
         if (!periods.length) continue;
-        const first = await checkDefault(day, h, source.readMeal);
-        if (!first) continue;
-        const checked = await checkReference(values.out, first);
-        console.log(first.period.name, "JSON copies agree" + (checked ? " and match local reference" : " (no local reference)"));
+        const first = defaultPeriod(day);
         const pending = [];
-        for (const period of periods) {
-          if (first.period.id === period.id) {
-            pending.push(first);
-          } else {
-            const menu = validateMenu(await source.readMeal(period), h, day.date, period);
-            await checkReference(values.out, menu);
-            pending.push(menu);
+        for (const period of [first, ...periods.filter(p => p.id !== first.id)]) {
+          try {
+            const menu = period === first ? await checkDefault(day, h, source.readMeal)
+              : validateMenu(await source.readMeal(period), h, day.date, period);
+            if (!menu) throw new Error("Missing meal");
+            const checked = await checkReference(values.out, menu);
+            console.log("Verified", period.name, menu.itemCount, "items",
+              page ? "against displayed menu" : "from JSON",
+              checked ? "and local reference" : "(no local reference)");
+            if (periods.includes(period)) pending.push(menu);
+          } catch (error) {
+            // Only preview can continue after a bad meal. Never save a partial hall on validation failure.
+            if (!values.preview || !page || page.isClosed() || message(error).includes("HTTP ")) throw error;
+            console.error(h, period.name, message(error));
+            process.exitCode = 1;
           }
         }
         for (const menu of pending) await output(menu);

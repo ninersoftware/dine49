@@ -105,6 +105,6 @@ export function assertAgreement(left: unknown, right: unknown, sources: string) 
   const a = keys(left);
   const b = keys(right);
   if (a.length !== b.length || a.some((key, i) => key !== b[i])) {
-    throw new Error(`${sources} disagree on food names, recipe IDs or station assignments. Skipping this hall and date.`);
+    throw new Error(`${sources} disagree on food names, recipe IDs or station assignments.`);
   }
 }

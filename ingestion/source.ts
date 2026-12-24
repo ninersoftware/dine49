@@ -34,12 +34,17 @@ export async function checkReference(root: string, menu: ReturnType<typeof valid
   return true;
 }
 
-export async function checkDefault(day: Day, hall: Hall, readMeal: ReadMeal) {
-  if (!day.periods.length) return;
+export function defaultPeriod(day: Day) {
   const embedded = z.object({ period: z.object({ id: z.string() }) }).safeParse(day.menu);
   if (!embedded.success) throw new Error("No embedded menu available for cross-checking.");
   const period = day.periods.find(p => p.id === embedded.data.period.id);
   if (!period) throw new Error("The embedded meal is missing from the schedule.");
+  return period;
+}
+
+export async function checkDefault(day: Day, hall: Hall, readMeal: ReadMeal) {
+  if (!day.periods.length) return;
+  const period = defaultPeriod(day);
   const standalone = await readMeal(period);
   assertAgreement(day.menu, standalone, "Embedded and standalone " + period.name);
   validateMenu(day.menu, hall, day.date, period, true);
