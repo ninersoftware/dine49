@@ -7,7 +7,10 @@
   },
   "scripts": {
     "collect": "node ingestion/cli.ts",
-    "test": "node --test ingestion/*.test.ts",
+    "test": "node --test ingestion/*.test.ts database/*.test.ts",
+    "db:seed": "node database/build-seed.ts",
+    "db:local": "node database/local.ts",
+    "db:push": "supabase db push --remote --include-seed",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -15,7 +18,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^24.19.5",
+    "supabase": "^3.8.0",
     "typescript": "^7.1.2"
   }
 }
