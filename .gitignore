@@ -1,0 +1,9 @@
+node_modules/
+data/menus/
+*.har
+data/postgres/
+supabase/.temp/
+supabase/.branches/
+.env
+.env.*
+!.env.example
