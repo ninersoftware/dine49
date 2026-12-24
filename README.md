@@ -1,3 +1,1 @@
-#dine49
-
-![dine49 preview](assets/dine49.png)
+![Dine49](assets/dine49.png)
